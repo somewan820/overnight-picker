@@ -18,6 +18,7 @@ const DEV = process.env.PICKER_DEV === "1";
 const BASE = DEV ? path.resolve(__dirname, "..") : app.getPath("userData");
 const DECISIONS_PATH = path.join(BASE, "decisions.json");
 const ICON_PATH = path.join(__dirname, "assets", "icon.png");
+const SCREENSHOT_PATH = process.env.PICKER_SCREENSHOT || "";
 
 app.setName(APP_NAME);
 process.title = APP_NAME;
@@ -119,6 +120,27 @@ function createWindow(): void {
     },
   });
   win.loadFile(path.join(__dirname, "index.html"));
+  if (SCREENSHOT_PATH) {
+    win.webContents.once("did-finish-load", () => {
+      setTimeout(() => {
+        void (async () => {
+          try {
+            await win!.webContents.executeJavaScript(
+              'document.querySelector(".tab[data-tab=positions]")?.click()'
+            );
+            await new Promise((r) => setTimeout(r, 800));
+            const image = await win!.webContents.capturePage();
+            writeFileSync(SCREENSHOT_PATH, image.toPNG());
+            console.log("screenshot written:", SCREENSHOT_PATH);
+          } catch (err) {
+            console.error("screenshot failed:", err);
+          } finally {
+            app.quit();
+          }
+        })();
+      }, 1200);
+    });
+  }
 }
 
 function createTray(): void {
