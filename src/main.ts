@@ -125,7 +125,16 @@ function createWindow(): void {
       setTimeout(() => {
         void (async () => {
           try {
-            await new Promise((r) => setTimeout(r, 600));
+            win?.show();
+            win?.focus();
+            for (let i = 0; i < 50; i += 1) {
+              const ready = await win!.webContents.executeJavaScript(
+                `document.getElementById("screen-content")?.children.length > 0`
+              );
+              if (ready) break;
+              await new Promise((r) => setTimeout(r, 200));
+            }
+            await new Promise((r) => setTimeout(r, 500));
             const image = await win!.webContents.capturePage();
             writeFileSync(SCREENSHOT_PATH, image.toPNG());
             console.log("screenshot written:", SCREENSHOT_PATH);

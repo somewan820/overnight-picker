@@ -123,9 +123,7 @@ function closeModal(): void {
 }
 
 function scoreBadge(score: number): string {
-  const cls = score >= 9 ? "high" : score >= 7 ? "mid" : "low";
-  const label = score >= 9 ? "强势" : score >= 7 ? "中等" : "一般";
-  return `<span class="badge score-badge ${cls}">${label} ${fmt2(score)}</span>`;
+  return `<span class="faint">评分 ${fmt2(score)}</span>`;
 }
 
 function renderHeader(): void {
@@ -152,50 +150,40 @@ function renderScreen(): void {
   }
 
   const idx = s.index || {};
-  const indexChips = ["sh", "sz", "cyb"]
+  const indexTexts = ["sh", "sz", "cyb"]
     .map((k) => {
       const q = idx[k];
       if (!q) return "";
-      return `
-        <span class="index-chip">
-          <span class="name">${escapeHtml(q.name)}</span>
-          <b>${fmt2(q.price)}</b>
-          <span class="${pctClass(q.pct)}">${fmt2(q.pct)}%</span>
-        </span>`;
+      return `<b>${escapeHtml(q.name)} ${fmt2(q.price)}</b> <span class="${pctClass(q.pct)}">${fmt2(q.pct)}%</span>`;
     })
-    .join("");
-
-  const envBadge = s.environmentOk
-    ? `<span class="badge ok">大盘环境合格</span>`
-    : `<span class="badge bad">今日空仓</span>`;
+    .filter(Boolean)
+    .join('<span class="sep">·</span>');
 
   const progress = state?.refreshing
-    ? `<div class="card span-full" style="display:flex;align-items:center;gap:12px">
+    ? `<div class="panel" style="display:flex;align-items:center;gap:10px;padding:10px 14px">
         <span class="spinner"></span>
         <span class="hint">${escapeHtml(PHASE_TEXT[state.screenPhase] || "正在选股…")}</span>
       </div>`
     : "";
 
   const final = s.finalCandidates?.length ? s.finalCandidates : s.candidates || [];
-  const cards = final
+  const rows = final
     .map(
       (c: any, i: number) => `
-      <div class="card">
-        <h3>
-          ${i + 1}. ${escapeHtml(c.name)}
-          <span class="faint" style="font-weight:400">${escapeHtml(c.code)}</span>
-          ${scoreBadge(c.score)}
-          ${c.hotSector ? `<span class="badge warn">热点</span>` : ""}
-        </h3>
-        <div class="sub">${escapeHtml(c.sector || "未分类")} · 评分 ${fmt2(c.score)}</div>
-        <div class="grid3">
-          <div class="metric"><div class="k">现价 / 涨幅</div><div class="v small">${fmt2(c.price)} <span class="${pctClass(c.pct)}">${fmt2(c.pct)}%</span></div></div>
-          <div class="metric"><div class="k">量比 / 换手</div><div class="v small">${fmt2(c.lb)} / ${fmt2(c.turnover)}%</div></div>
-          <div class="metric"><div class="k">触发价（均价线）</div><div class="v small">${fmt2(c.triggerPrice)}</div></div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-title">
+            ${i + 1} · ${escapeHtml(c.name)}<span class="code">${escapeHtml(c.code)}</span>
+            ${c.hotSector ? `<span class="tag warn">热点</span>` : ""}
+          </div>
+          <div class="row-sub">${escapeHtml((c.reasons || []).join(" · "))}</div>
         </div>
-        <ul class="reasons">${(c.reasons || []).map((r: string) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>
-        <div class="actions">
-          <button class="primary buy-from-candidate" data-code="${escapeHtml(c.code)}" data-name="${escapeHtml(c.name)}" data-price="${escapeHtml(c.price)}">买入</button>
+        <div class="cell" style="width:64px">${scoreBadge(c.score)}</div>
+        <div class="cell ${pctClass(c.pct)}" style="width:76px"><b>${fmt2(c.price)}</b> ${fmt2(c.pct)}%</div>
+        <div class="cell" style="width:150px">量比 ${fmt2(c.lb)} · 换手 ${fmt2(c.turnover)}%</div>
+        <div class="cell" style="width:80px">触发 ${fmt2(c.triggerPrice)}</div>
+        <div class="row-actions always">
+          <button class="primary sm buy-from-candidate" data-code="${escapeHtml(c.code)}" data-name="${escapeHtml(c.name)}" data-price="${escapeHtml(c.price)}">买入</button>
         </div>
       </div>`
     )
@@ -203,11 +191,16 @@ function renderScreen(): void {
 
   host.innerHTML = `
     ${progress}
-    <div class="card span-full">
-      <div class="index-row">${indexChips}</div>
-      <div>${envBadge} <span class="hint" style="margin-left:10px">${escapeHtml(s.reason || "")} · ${escapeHtml(s.date)} ${escapeHtml(s.runAt)} 运行</span></div>
+    <div class="panel">
+      <div class="env-row">
+        <span>大盘环境</span><b>${s.environmentOk ? "合格" : "空仓"}</b>
+        <span class="sep">·</span>
+        ${indexTexts}
+        <span class="sep">·</span>
+        <span>${escapeHtml(s.date)} ${escapeHtml(s.runAt)} 运行</span>
+      </div>
     </div>
-    ${cards || `<div class="empty"><div class="empty-icon">🛌</div>八步筛选后无候选，今日空仓。</div>`}
+    ${rows ? `<div class="list">${rows}</div>` : `<div class="panel"><div class="empty">八步筛选后无候选，今日空仓。</div></div>`}
   `;
 }
 
@@ -241,12 +234,12 @@ function renderPositions(): void {
   if (!s) return;
 
   $("buy-form").innerHTML = `
-    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+    <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 14px">
       <div>
-        <h3 style="margin-bottom:4px">快速买入</h3>
-        <div class="hint">输入代码自动带出名称和现价，按 5% 仓位建议股数，一键确认。</div>
+        <div class="row-title">记录买入</div>
+        <div class="row-sub">输入代码自动带出名称与现价，一键确认</div>
       </div>
-      <button id="btn-quick-buy" class="primary">记录买入</button>
+      <button id="btn-quick-buy" class="primary">买入</button>
     </div>`;
 
   const open = s.account?.openTrades || [];
@@ -258,29 +251,28 @@ function renderPositions(): void {
       const pnl = t.shares * price - cost;
       const stateBadge =
         advice?.state === "hold" || !advice
-          ? `<span class="badge">持有</span>`
-          : `<span class="badge warn">${escapeHtml(advice.action)}</span>`;
+          ? `<span class="tag">持有</span>`
+          : `<span class="tag warn">${escapeHtml(advice.action)}</span>`;
       const plan = sellPlanText(t);
       return `
-      <div class="card" data-trade="${escapeHtml(t.id)}">
-        <h3>
-          ${escapeHtml(t.name)}
-          <span class="faint" style="font-weight:400">${escapeHtml(t.code)}</span>
-          ${stateBadge}
-        </h3>
-        <div class="sub">买入 ${fmt2(t.buyPrice)} × ${t.shares} 股 · ${escapeHtml(t.buyDate)} ${escapeHtml(t.buyTime)}</div>
-        <div class="grid3">
-          <div class="metric"><div class="k">现价</div><div class="v small">${fmt2(price)}</div></div>
-          <div class="metric"><div class="k">浮动盈亏</div><div class="v small ${pctClass(pnl)}">${fmt2(pnl)}</div></div>
-          <div class="metric"><div class="k">卖出建议</div><div class="v small">${advice ? escapeHtml(advice.action) : "等待开盘"}</div></div>
-        </div>
-        <div class="hint" style="margin-top:10px">${plan}</div>
-        ${advice && advice.state !== "hold" ? `<div class="hint" style="color:var(--accent-strong);margin-top:6px">${escapeHtml(advice.message)}</div>` : ""}
-        <div class="actions">
-          <button class="btn-open-sell">记录卖出</button>
+      <div class="list" data-trade="${escapeHtml(t.id)}">
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">
+              ${escapeHtml(t.name)}<span class="code">${escapeHtml(t.code)}</span>${stateBadge}
+            </div>
+            <div class="row-sub">买入 ${fmt2(t.buyPrice)} × ${t.shares} 股 · ${escapeHtml(t.buyDate)} ${escapeHtml(t.buyTime)} · ${plan}</div>
+          </div>
+          <div class="cell" style="width:82px">现价 <b>${fmt2(price)}</b></div>
+          <div class="cell ${pctClass(pnl)}" style="width:92px">${fmt2(pnl)}</div>
+          <div class="cell" style="width:84px">${advice ? escapeHtml(advice.action) : "等待开盘"}</div>
+          <div class="row-actions">
+            <button class="sm btn-open-sell">记录卖出</button>
+          </div>
         </div>
         <div class="sell-form hidden">
-          <div class="chips" style="margin-bottom:10px">
+          ${advice && advice.state !== "hold" ? `<div class="hint" style="color:var(--up);margin-bottom:8px">${escapeHtml(advice.message)}</div>` : ""}
+          <div class="chips" style="display:flex;gap:6px;margin-bottom:8px">
             <button class="chip sell-chip" data-price="${(t.buyPrice * (1 + Number(s.config.sell.takeProfitPct || 3) / 100)).toFixed(2)}">止盈</button>
             <button class="chip sell-chip" data-price="${fmt2(price)}">现价</button>
             <button class="chip sell-chip" data-price="${(t.buyPrice * (1 - Number(s.config.sell.stopLossPct || 2) / 100)).toFixed(2)}">止损</button>
@@ -290,9 +282,10 @@ function renderPositions(): void {
             <div><label>卖出日期</label><input class="sell-date" value="${cnNowParts().date}" /></div>
             <div><label>卖出时间</label><input class="sell-time" value="${cnNowParts().time}" /></div>
           </div>
-          <div class="actions">
+          <div class="row" style="min-height:auto;padding:10px 0 0;border-bottom:none">
             <span class="sell-preview"></span>
-            <button class="primary btn-confirm-sell" data-trade="${escapeHtml(t.id)}">确认卖出并记录</button>
+            <span style="flex:1"></span>
+            <button class="primary sm btn-confirm-sell" data-trade="${escapeHtml(t.id)}">确认卖出并记录</button>
           </div>
         </div>
       </div>`;
@@ -301,13 +294,13 @@ function renderPositions(): void {
 
   $("positions-content").innerHTML =
     content ||
-    `<div class="empty"><div class="empty-icon">💼</div>暂无持仓。<br>点「记录买入」录入，或从「今日选股」一键买入。</div>`;
+    `<div class="panel"><div class="empty">暂无持仓，点「买入」录入或从「今日选股」一键买入。</div></div>`;
 
-  // 初始化各持仓卡片的卖出预览
+  // 初始化各持仓行的卖出预览
   open.forEach((t: any) => {
-    const card = document.querySelector(`.card[data-trade="${CSS.escape(t.id)}"]`) as HTMLElement | null;
-    const priceInput = card?.querySelector(".sell-price") as HTMLInputElement | null;
-    const preview = card?.querySelector(".sell-preview") as HTMLElement | null;
+    const list = document.querySelector(`.list[data-trade="${CSS.escape(t.id)}"]`) as HTMLElement | null;
+    const priceInput = list?.querySelector(".sell-price") as HTMLInputElement | null;
+    const preview = list?.querySelector(".sell-preview") as HTMLElement | null;
     if (priceInput && preview) {
       const refresh = () => {
         const p = Number(priceInput.value);
@@ -344,19 +337,19 @@ function renderStats(): void {
   }
 
   $("stats-content").innerHTML = `
-    <div class="metrics">
-      <div class="metric"><div class="k">当前权益</div><div class="v">${money(equity)}</div></div>
-      <div class="metric"><div class="k">累计盈亏</div><div class="v ${pctClass(totalPnl)}">${money(totalPnl)}</div></div>
-      <div class="metric"><div class="k">累计收益率</div><div class="v ${pctClass(totalPnl)}">${totalPnlPct.toFixed(2)}%</div></div>
-      <div class="metric"><div class="k">胜率（${closed.length} 笔）</div><div class="v">${winRate.toFixed(1)}%</div></div>
-      <div class="metric"><div class="k">平均单笔盈亏</div><div class="v ${pctClass(avgPnl)}">${avgPnl.toFixed(2)}%</div></div>
-      <div class="metric"><div class="k">最大回撤</div><div class="v">${maxDD.toFixed(2)}%</div></div>
+    <div class="list">
+      <div class="drow"><span>当前权益</span><b>${money(equity)}</b></div>
+      <div class="drow"><span>累计盈亏</span><b class="${pctClass(totalPnl)}">${money(totalPnl)}</b></div>
+      <div class="drow"><span>累计收益率</span><b class="${pctClass(totalPnl)}">${totalPnlPct.toFixed(2)}%</b></div>
+      <div class="drow"><span>胜率（${closed.length} 笔）</span><b>${winRate.toFixed(1)}%</b></div>
+      <div class="drow"><span>平均单笔盈亏</span><b class="${pctClass(avgPnl)}">${avgPnl.toFixed(2)}%</b></div>
+      <div class="drow"><span>最大回撤</span><b>${maxDD.toFixed(2)}%</b></div>
     </div>
-    <div class="card">
+    <div class="panel">
       <h3>权益曲线</h3>
       <canvas id="equity-canvas" width="1000" height="260"></canvas>
     </div>
-    <div class="card">
+    <div class="panel">
       <h3>已平仓交易</h3>
       ${closed.length ? `
       <table class="table">
@@ -396,8 +389,8 @@ function drawEquityCurve(points: { date: string; equity: number }[]): void {
   const x = (i: number) => padX + (i / (points.length - 1)) * (w - padX * 2);
   const y = (v: number) => h - padY - ((v - min) / range) * (h - padY * 2);
 
-  ctx.strokeStyle = "rgba(148,168,200,0.18)";
-  ctx.fillStyle = "#8fa0b5";
+  ctx.strokeStyle = "rgba(255,255,255,0.07)";
+  ctx.fillStyle = "#6e6e6e";
   ctx.font = "11px sans-serif";
   for (let i = 0; i <= 4; i += 1) {
     const yy = padY + (i / 4) * (h - padY * 2);
@@ -419,25 +412,16 @@ function drawEquityCurve(points: { date: string; equity: number }[]): void {
     });
   };
   path();
-  ctx.strokeStyle = "#f2a33c";
-  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = "#5e6ad2";
+  ctx.lineWidth = 1.6;
   ctx.stroke();
-
-  ctx.lineTo(x(points.length - 1), h - padY);
-  ctx.lineTo(x(0), h - padY);
-  ctx.closePath();
-  const grad = ctx.createLinearGradient(0, padY, 0, h - padY);
-  grad.addColorStop(0, "rgba(242,163,60,0.22)");
-  grad.addColorStop(1, "rgba(242,163,60,0)");
-  ctx.fillStyle = grad;
-  ctx.fill();
 
   const last = points[points.length - 1];
   ctx.beginPath();
   ctx.arc(x(points.length - 1), y(last.equity), 4, 0, Math.PI * 2);
-  ctx.fillStyle = "#ffb45c";
+  ctx.fillStyle = "#6e79d9";
   ctx.fill();
-  ctx.strokeStyle = "#121a25";
+  ctx.strokeStyle = "#0d0e11";
   ctx.lineWidth = 2;
   ctx.stroke();
 }
