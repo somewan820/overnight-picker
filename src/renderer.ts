@@ -170,7 +170,7 @@ function renderScreen(): void {
     : `<span class="badge bad">今日空仓</span>`;
 
   const progress = state?.refreshing
-    ? `<div class="card" style="display:flex;align-items:center;gap:12px">
+    ? `<div class="card span-full" style="display:flex;align-items:center;gap:12px">
         <span class="spinner"></span>
         <span class="hint">${escapeHtml(PHASE_TEXT[state.screenPhase] || "正在选股…")}</span>
       </div>`
@@ -203,7 +203,7 @@ function renderScreen(): void {
 
   host.innerHTML = `
     ${progress}
-    <div class="card">
+    <div class="card span-full">
       <div class="index-row">${indexChips}</div>
       <div>${envBadge} <span class="hint" style="margin-left:10px">${escapeHtml(s.reason || "")} · ${escapeHtml(s.date)} ${escapeHtml(s.runAt)} 运行</span></div>
     </div>

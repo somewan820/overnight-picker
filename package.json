@@ -1,7 +1,7 @@
 {
   "name": "overnight-picker",
   "productName": "Overnight Picker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "基于一夜持股法的 A 股尾盘选股、卖出提醒与模拟记录桌面应用",
   "author": "Overnight Picker",
   "license": "MIT",

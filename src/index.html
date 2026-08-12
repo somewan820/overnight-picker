@@ -8,44 +8,61 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header>
-    <div class="brand"><span class="brand-dot"></span>Overnight Picker</div>
-    <div class="header-right">
+  <aside id="sidebar">
+    <div class="sidebar-brand"><span class="brand-dot"></span>Overnight Picker</div>
+    <nav>
+      <button class="tab active" data-tab="screen">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+        今日选股
+      </button>
+      <button class="tab" data-tab="positions">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3.5 12.5h17"/></svg>
+        持仓与卖出
+      </button>
+      <button class="tab" data-tab="stats">
+        <svg viewBox="0 0 24 24"><path d="M4.5 20.5v-6"/><path d="M10 20.5v-11"/><path d="M15.5 20.5v-8"/><path d="M21 20.5h-17"/></svg>
+        记录统计
+      </button>
+      <button class="tab" data-tab="settings">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10"/><circle cx="17.5" cy="7" r="2.2"/><path d="M20 17H10"/><circle cx="6.5" cy="17" r="2.2"/></svg>
+        设置
+      </button>
+    </nav>
+    <div class="sidebar-foot">v0.2.0</div>
+  </aside>
+
+  <div class="app-main">
+    <header>
       <span id="refresh-status" class="status-pill"></span>
       <span id="err-status" class="status-pill error"></span>
       <button id="header-buy" class="primary sm">买入</button>
       <button id="header-screen" class="sm">立即选股</button>
       <button id="header-refresh" class="ghost sm">刷新</button>
-    </div>
-  </header>
-  <nav>
-    <button class="tab active" data-tab="screen">今日选股</button>
-    <button class="tab" data-tab="positions">持仓与卖出</button>
-    <button class="tab" data-tab="stats">记录统计</button>
-    <button class="tab" data-tab="settings">设置</button>
-  </nav>
-  <main>
-    <section id="view-screen" class="view">
-      <div class="toolbar">
-        <button id="btn-screen">立即选股</button>
-        <button id="btn-recheck">尾盘复核</button>
-      </div>
-      <div id="screen-content"></div>
-    </section>
-    <section id="view-positions" class="view hidden">
-      <div class="toolbar">
-        <button id="btn-refresh">刷新行情</button>
-      </div>
-      <div id="buy-form"></div>
-      <div id="positions-content"></div>
-    </section>
-    <section id="view-stats" class="view hidden">
-      <div id="stats-content"></div>
-    </section>
-    <section id="view-settings" class="view hidden">
-      <div id="settings-content"></div>
-    </section>
-  </main>
+    </header>
+    <main>
+      <section id="view-screen" class="view active">
+        <div class="toolbar">
+          <button id="btn-screen" class="primary">立即选股</button>
+          <button id="btn-recheck">尾盘复核</button>
+        </div>
+        <div id="screen-content"></div>
+      </section>
+      <section id="view-positions" class="view hidden">
+        <div class="toolbar">
+          <button id="btn-refresh">刷新行情</button>
+        </div>
+        <div id="buy-form"></div>
+        <div id="positions-content"></div>
+      </section>
+      <section id="view-stats" class="view hidden">
+        <div id="stats-content"></div>
+      </section>
+      <section id="view-settings" class="view hidden">
+        <div id="settings-content"></div>
+      </section>
+    </main>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
   <div id="modal-root" class="modal-root hidden"></div>
   <script type="module" src="renderer.js"></script>
