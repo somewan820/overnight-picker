@@ -389,8 +389,8 @@ function drawEquityCurve(points: { date: string; equity: number }[]): void {
   const x = (i: number) => padX + (i / (points.length - 1)) * (w - padX * 2);
   const y = (v: number) => h - padY - ((v - min) / range) * (h - padY * 2);
 
-  ctx.strokeStyle = "rgba(255,255,255,0.07)";
-  ctx.fillStyle = "#6e6e6e";
+  ctx.strokeStyle = "rgba(0,0,0,0.07)";
+  ctx.fillStyle = "#9c9c9c";
   ctx.font = "11px sans-serif";
   for (let i = 0; i <= 4; i += 1) {
     const yy = padY + (i / 4) * (h - padY * 2);
@@ -421,7 +421,7 @@ function drawEquityCurve(points: { date: string; equity: number }[]): void {
   ctx.arc(x(points.length - 1), y(last.equity), 4, 0, Math.PI * 2);
   ctx.fillStyle = "#6e79d9";
   ctx.fill();
-  ctx.strokeStyle = "#0d0e11";
+  ctx.strokeStyle = "#ffffff";
   ctx.lineWidth = 2;
   ctx.stroke();
 }

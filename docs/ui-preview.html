@@ -14,21 +14,21 @@
     }
 
     :root {
-      --bg: #0d0e11;
-      --surface: #0d0e11;
-      --surface-modal: #18191d;
-      --hover: rgba(255, 255, 255, 0.05);
-      --active: rgba(255, 255, 255, 0.08);
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #e6e6e6;
-      --text-2: #9b9b9b;
-      --text-3: #6e6e6e;
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-modal: #ffffff;
+      --hover: rgba(0, 0, 0, 0.05);
+      --active: rgba(0, 0, 0, 0.08);
+      --border: rgba(0, 0, 0, 0.1);
+      --border-strong: rgba(0, 0, 0, 0.16);
+      --text: #111111;
+      --text-2: #6b6b6b;
+      --text-3: #9c9c9c;
       --accent: #5e6ad2;
-      --accent-hover: #6e79d9;
-      --accent-soft: rgba(94, 106, 210, 0.14);
-      --up: #e16a5f;
-      --down: #66b58a;
+      --accent-hover: #4f5bcf;
+      --accent-soft: rgba(94, 106, 210, 0.1);
+      --up: #d65050;
+      --down: #3e9d6c;
       --radius: 6px;
       --radius-modal: 10px;
     }
@@ -360,7 +360,7 @@
       { x: w * 0.88, y: h - 56 },
       { x: w, y: h - 66 },
     ];
-    ctx.strokeStyle = "rgba(255,255,255,0.07)";
+    ctx.strokeStyle = "rgba(0,0,0,0.07)";
     ctx.lineWidth = 1;
     for (let i = 0; i <= 4; i++) {
       const y = 14 + (i / 4) * (h - 28);
@@ -373,7 +373,7 @@
     ctx.stroke();
     const last = points[points.length - 1];
     ctx.beginPath(); ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = "#6e79d9"; ctx.fill();
+    ctx.fillStyle = "#4f5bcf"; ctx.fill();
   </script>
 </body>
 </html>
