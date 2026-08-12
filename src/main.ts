@@ -125,10 +125,7 @@ function createWindow(): void {
       setTimeout(() => {
         void (async () => {
           try {
-            await win!.webContents.executeJavaScript(
-              'document.querySelector(".tab[data-tab=positions]")?.click()'
-            );
-            await new Promise((r) => setTimeout(r, 800));
+            await new Promise((r) => setTimeout(r, 600));
             const image = await win!.webContents.capturePage();
             writeFileSync(SCREENSHOT_PATH, image.toPNG());
             console.log("screenshot written:", SCREENSHOT_PATH);
