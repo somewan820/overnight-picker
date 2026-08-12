@@ -170,7 +170,7 @@ function renderScreen(): void {
   const rows = final
     .map(
       (c: any, i: number) => `
-      <div class="row">
+      <div class="row lg">
         <div class="row-main">
           <div class="row-title">
             ${i + 1} · ${escapeHtml(c.name)}<span class="code">${escapeHtml(c.code)}</span>
@@ -499,6 +499,34 @@ function renderSettings(): void {
   `;
 }
 
+function renderAbout(): void {
+  $("about-content").innerHTML = `
+    <div class="list">
+      <div class="row">
+        <div class="row-main">
+          <div class="row-title">Overnight Picker</div>
+          <div class="row-sub">一夜持股法 · A 股尾盘选股与记录</div>
+        </div>
+        <div class="cell">v0.2.3</div>
+      </div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-title">GitHub</div>
+          <div class="row-sub">github.com/somewan820/overnight-picker</div>
+        </div>
+        <div class="row-actions always">
+          <button class="sm" onclick="window.open('https://github.com/somewan820/overnight-picker')">打开</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>说明</h3>
+      <p class="sub" style="line-height:1.8">数据全部保存在本机，不自动下单。</p>
+      <p class="sub" style="line-height:1.8">选股与卖出建议仅供研究参考，不构成投资建议。</p>
+    </div>
+  `;
+}
+
 function numVal(id: string, fallback: number): number {
   const el = document.getElementById(id) as HTMLInputElement | null;
   const n = Number(el?.value);
@@ -822,6 +850,7 @@ function renderAll(): void {
   renderPositions();
   renderStats();
   renderSettings();
+  renderAbout();
 }
 
 api.onState((next: any) => {
