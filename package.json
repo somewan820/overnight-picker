@@ -7,16 +7,20 @@
   "license": "MIT",
   "main": "dist/main.js",
   "scripts": {
-    "build": "node scripts/generate-icon.js && node scripts/generate-icns.js && tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json && node scripts/copy-static.js",
+    "build": "node scripts/generate-icon.js && node scripts/generate-icns.js && node scripts/generate-ico.js && tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json && node scripts/copy-static.js",
     "start": "npm run build && electron .",
     "dev": "node scripts/dev.js",
     "test": "npm run build && node --test \"scripts/unit/*.test.js\"",
     "smoke": "npm run build && node scripts/smoke-test.js",
-    "dist": "npm run build && electron-builder"
+    "dist": "npm run build && electron-builder",
+    "dist:mac:arm64": "npm run build && electron-builder --mac --arm64",
+    "dist:mac:x64": "npm run build && electron-builder --mac --x64",
+    "dist:win": "npm run build && electron-builder --win"
   },
   "build": {
     "appId": "com.overnightpicker.app",
     "productName": "Overnight Picker",
+    "artifactName": "${productName}-${version}-${arch}.${ext}",
     "files": [
       "dist/**/*",
       "package.json"
@@ -31,6 +35,19 @@
         "zip"
       ],
       "category": "public.app-category.finance"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "zip",
+          "arch": ["x64"]
+        }
+      ]
     }
   },
   "devDependencies": {
