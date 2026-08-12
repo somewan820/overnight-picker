@@ -119,12 +119,6 @@ function createWindow(): void {
     },
   });
   win.loadFile(path.join(__dirname, "index.html"));
-  win.on("close", (event) => {
-    if (process.platform === "darwin") {
-      event.preventDefault();
-      win?.hide();
-    }
-  });
 }
 
 function createTray(): void {
@@ -412,5 +406,5 @@ app.on("activate", () => {
 });
 
 app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") app.quit();
+  app.quit();
 });
