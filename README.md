@@ -13,7 +13,7 @@ Overnight Picker 是一款完全本地运行的 A 股桌面工具，按照“一
 
 ## 界面预览
 
-![Overnight Picker 持仓与卖出页](docs/screenshot.png)
+![Overnight Picker 持仓与卖出页](https://raw.githubusercontent.com/somewan820/overnight-picker/main/docs/screenshot.png)
 
 ## 功能特性
 
