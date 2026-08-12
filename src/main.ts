@@ -111,6 +111,9 @@ function createWindow(): void {
     minWidth: 960,
     minHeight: 640,
     title: APP_NAME,
+    backgroundColor: "#ffffff",
+    titleBarStyle: "hiddenInset",
+    trafficLightPosition: { x: 12, y: 14 },
     icon: existsSync(ICON_PATH) ? ICON_PATH : undefined,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -253,7 +256,7 @@ async function monitorSellNow(): Promise<SellAdvice[]> {
       } catch {
         aboveVwap = null;
       }
-      advices.push(sell.evaluateSell(t, q, aboveVwap, now.time, state.config.sell));
+      advices.push(sell.evaluateSell(t, q, aboveVwap, now.time, state.config.sell, now.date));
     }
     state.lastAdvices = advices;
     state.lastRefresh = now.time;
@@ -292,6 +295,7 @@ function tick(): void {
   if (now.minutes === 9 * 60 + 15 && state.account.openTrades.length > 0) {
     fire("plan", () => {
       for (const t of state.account.openTrades) {
+        if (t.buyDate && now.date <= t.buyDate) continue;
         const msg = notify.sellPlanMessage(t, sell.buildSellPlan(t.buyPrice, state.config.sell));
         sendNotification(msg.title, msg.body);
       }

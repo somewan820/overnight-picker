@@ -33,6 +33,7 @@ export interface OpenTradeLike {
   code: string;
   name: string;
   buyPrice: number;
+  buyDate?: string;
 }
 
 export interface QuoteLike {
@@ -64,7 +65,8 @@ export function evaluateSell(
   quote: QuoteLike,
   aboveVwap: boolean | null,
   nowTime: string,
-  cfg: SellConfig
+  cfg: SellConfig,
+  nowDate?: string
 ): SellAdvice {
   const plan = buildSellPlan(trade.buyPrice, cfg);
   const minutes = timeToMinutes(nowTime);
@@ -74,6 +76,22 @@ export function evaluateSell(
   let state: SellState = "hold";
   let action = "继续持有观察";
   let message = `现价 ${quote.price.toFixed(2)}，未触发卖出条件。`;
+
+  // 卖出窗口仅在买入次日（或之后）生效；买入当日任何时间都不触发离场。
+  const sellWindowActive =
+    !nowDate || !trade.buyDate || nowDate > trade.buyDate;
+  if (!sellWindowActive) {
+    return {
+      tradeId: trade.id,
+      code: trade.code,
+      name: trade.name,
+      state: "hold",
+      price: quote.price,
+      action: "等待次日卖出窗口",
+      message: `买入日不触发卖出，次日 ${cfg.mustExitBy} 前提醒离场。`,
+      plan,
+    };
+  }
 
   if (quote.price <= plan.stopLoss) {
     state = "stop_loss";

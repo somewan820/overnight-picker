@@ -5,10 +5,10 @@ const config = require("../../dist/core/config.js");
 const sell = require("../../dist/core/sell.js");
 
 const cfg = config.DEFAULT_CONFIG.sell;
-const trade = { id: "T1", code: "000712", name: "锦龙股份", buyPrice: 10 };
+const trade = { id: "T1", code: "000712", name: "锦龙股份", buyPrice: 10, buyDate: "2026-08-12" };
 
-function advice(price, pct, aboveVwap, time) {
-  return sell.evaluateSell(trade, { price, pct }, aboveVwap, time, cfg);
+function advice(price, pct, aboveVwap, time, date) {
+  return sell.evaluateSell(trade, { price, pct }, aboveVwap, time, cfg, date);
 }
 
 test("buildSellPlan 计算止盈止损价位", () => {
@@ -46,4 +46,13 @@ test("10:00 强制离场", () => {
 
 test("正常持有状态", () => {
   assert.equal(advice(10.1, 1, true, "09:35").state, "hold");
+});
+
+test("买入当日晚上不触发强制离场", () => {
+  assert.equal(advice(10.1, 1, true, "22:00", "2026-08-12").state, "hold");
+  assert.equal(advice(10.1, 1, true, "22:00", "2026-08-12").action, "等待次日卖出窗口");
+});
+
+test("买入次日 10:00 才强制离场", () => {
+  assert.equal(advice(10.1, 1, true, "10:00", "2026-08-13").state, "must_exit");
 });

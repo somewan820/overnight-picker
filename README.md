@@ -3,7 +3,7 @@
 > A 股尾盘选股 · 次日卖出提醒 · 本地模拟账户记录
 
 [![License](https://img.shields.io/badge/license-MIT-green.svg?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.2-orange.svg?style=flat-square)](https://github.com/somewan820/overnight-picker/releases)
+[![Version](https://img.shields.io/badge/version-0.2.3-orange.svg?style=flat-square)](https://github.com/somewan820/overnight-picker/releases)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey.svg?style=flat-square)](#下载安装)
 [![Node](https://img.shields.io/badge/Node.js-20%2B-blue.svg?style=flat-square)](#快速开始)
 
@@ -13,7 +13,7 @@ Overnight Picker 是一款完全本地运行的 A 股桌面工具，按照“一
 
 ## 界面预览
 
-![Overnight Picker 今日选股示例](https://cdn.jsdelivr.net/gh/somewan820/overnight-picker@main/docs/light-ui.png)
+![Overnight Picker 今日选股示例](https://cdn.jsdelivr.net/gh/somewan820/overnight-picker@main/docs/sidebar-ui.png)
 
 ## 功能特性
 
@@ -36,9 +36,9 @@ Overnight Picker 是一款完全本地运行的 A 股桌面工具，按照“一
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| macOS Apple 芯片（M1/M2/M3/M4） | `Overnight-Picker-0.2.2-arm64.dmg` | 双击安装 |
-| macOS Intel 芯片 | `Overnight-Picker-0.2.2-x64.dmg` | 双击安装 |
-| Windows 10/11 64 位 | `Overnight-Picker-0.2.2-win-x64-portable.zip` | 解压后运行 `Overnight Picker.exe` |
+| macOS Apple 芯片（M1/M2/M3/M4） | `Overnight-Picker-0.2.3-arm64.dmg` | 双击安装 |
+| macOS Intel 芯片 | `Overnight-Picker-0.2.3-x64.dmg` | 双击安装 |
+| Windows 10/11 64 位 | `Overnight-Picker-0.2.3-win-x64-portable.zip` | 解压后运行 `Overnight Picker.exe` |
 
 ### 首次打开提示“无法验证开发者 / 未知发布者”
 
