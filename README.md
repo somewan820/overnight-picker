@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | macOS Apple 芯片（M1/M2/M3/M4） | `Overnight Picker-0.1.0-arm64.dmg` | 双击安装 |
 | macOS Intel 芯片 | `Overnight Picker-0.1.0-x64.dmg` | 双击安装 |
-| Windows 10/11 64 位 | `Overnight Picker-0.1.0-win-x64.exe`（安装版） / `-win-x64.zip`（免安装版） | 直接运行或安装 |
+| Windows 10/11 64 位 | `Overnight Picker-0.1.0-win-x64-portable.zip`（免安装版，解压后运行 `Overnight Picker.exe`） | 免安装直接运行 |
 
 安装包在 GitHub Releases 发布，也可在 `release/` 目录本地构建后获取。
 
@@ -60,10 +60,12 @@ npm test           # 运行单元测试
 ```bash
 npm run dist:mac:arm64   # macOS Apple 芯片（dmg + zip）
 npm run dist:mac:x64     # macOS Intel（dmg + zip）
-npm run dist:win         # Windows x64（nsis 安装版 + zip；需要 Windows 或 Wine 环境）
+npm run dist:win         # Windows x64（nsis 安装版 + zip；需要在 Windows 机器或 Intel 芯片 macOS + Wine 环境）
 ```
 
-也可以在 GitHub Actions 中自动构建三平台安装包（见 `.github/workflows/build.yml`）。
+Windows 免安装版也可以直接打包本地已生成的 `release/win-unpacked/` 目录为 zip。
+
+GitHub Actions 自动构建三平台安装包的配置见 `.github/workflows/build.yml`（推送该文件需要 GitHub Token 含 `workflow` 权限）。
 
 ## 技术栈与结构
 
