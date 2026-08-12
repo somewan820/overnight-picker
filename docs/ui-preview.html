@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Overnight Picker · UI 预览</title>
+  <style>
+    @font-face {
+      font-family: "Inter";
+      src: url("../src/assets/fonts/inter-latin-wght-normal.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --canvas: #000000;
+      --surface: #0d0b09;
+      --surface-2: #131009;
+      --surface-3: #1a1510;
+      --line: rgba(212, 163, 115, 0.14);
+      --line-strong: rgba(212, 163, 115, 0.28);
+      --text: #ede6dc;
+      --muted: #a99f92;
+      --faint: #6e665c;
+      --accent: #c86733;
+      --accent-hover: #d97b44;
+      --accent-soft: rgba(200, 103, 51, 0.14);
+      --ochre: #d4a373;
+      --ochre-soft: rgba(212, 163, 115, 0.12);
+      --up: #e08a70;
+      --down: #7fae94;
+      --radius-s: 8px;
+      --radius-m: 12px;
+      --radius-l: 16px;
+      --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.03), 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: "Inter", "PingFang SC", "Noto Sans SC", -apple-system, sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--text);
+      background:
+        radial-gradient(620px 300px at 88% -6%, rgba(200, 103, 51, 0.07), transparent 62%),
+        radial-gradient(720px 400px at -12% 106%, rgba(212, 163, 115, 0.06), transparent 60%),
+        #000000;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0.15;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 163, 115, 0.18); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 163, 115, 0.32); }
+
+    .shell {
+      width: min(600px, 100vw);
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    header {
+      height: 56px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(200, 103, 51, 0.6);
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 510;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 12px;
+      background: var(--surface);
+    }
+
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: viewIn 0.18s ease; }
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* ---------- 编辑式排版 ---------- */
+    h2 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      text-align: left;
+    }
+    h3 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      text-align: left;
+    }
+    .label {
+      font-size: 11px;
+      font-weight: 510;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-align: left;
+    }
+    .sub { font-size: 12px; color: var(--muted); text-align: left; }
+    .faint { color: var(--faint); }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ---------- 卡片 ---------- */
+    .card {
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--line);
+      border-radius: var(--radius-m);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-soft);
+      text-align: left;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 510;
+      letter-spacing: 0.04em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: var(--surface);
+      white-space: nowrap;
+    }
+    .badge.ochre { color: var(--ochre); border-color: rgba(212, 163, 115, 0.4); background: var(--ochre-soft); }
+    .badge.accent { color: var(--text); border-color: rgba(200, 103, 51, 0.5); background: var(--accent-soft); }
+
+    .index-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .index-chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 12px;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-s);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .index-chip b { color: var(--text); font-weight: 600; }
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-s);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    .metric .k { font-size: 10px; font-weight: 510; letter-spacing: 0.06em; color: var(--faint); }
+    .metric .v { font-size: 14px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .reasons { list-style: none; margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
+    .reasons li {
+      font-size: 11px;
+      color: var(--muted);
+      padding-left: 12px;
+      position: relative;
+      text-align: left;
+    }
+    .reasons li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 4px;
+      height: 4px;
+      border-radius: 1px;
+      background: var(--ochre);
+    }
+
+    .actions { display: flex; gap: 8px; margin-top: 16px; align-items: center; flex-wrap: wrap; }
+    .actions .spacer { flex: 1; }
+
+    /* ---------- 按钮 ---------- */
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: var(--radius-s);
+      padding: 9px 16px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    button:focus-visible { outline: 2px solid rgba(212, 163, 115, 0.45); outline-offset: 2px; }
+    .btn-primary { background: var(--accent); color: #fff3e8; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost { background: transparent; color: var(--muted); border-color: var(--line); }
+    .btn-ghost:hover { color: var(--text); border-color: var(--line-strong); }
+    .chip {
+      font-size: 11px;
+      font-weight: 510;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      border-color: var(--line);
+    }
+    .chip:hover { color: var(--ochre); border-color: rgba(212, 163, 115, 0.4); }
+
+    /* ---------- 表单 ---------- */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px 16px; }
+    .field label {
+      display: block;
+      font-size: 10px;
+      font-weight: 510;
+      letter-spacing: 0.07em;
+      color: var(--faint);
+      margin-bottom: 5px;
+      text-align: left;
+    }
+    input, textarea, select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-s);
+      padding: 9px 12px;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: rgba(200, 103, 51, 0.6); box-shadow: 0 0 0 3px rgba(200, 103, 51, 0.12); }
+    input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .check-row span { font-size: 12px; color: var(--muted); }
+
+    /* ---------- 统计 ---------- */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .metrics .metric .v { font-size: 17px; }
+
+    .table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: right; }
+    .table th { font-size: 10px; font-weight: 510; letter-spacing: 0.07em; color: var(--faint); padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .table td { padding: 10px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    .table th:first-child, .table td:first-child { text-align: left; }
+
+    .empty {
+      text-align: center;
+      color: var(--faint);
+      font-size: 13px;
+      padding: 40px 16px;
+      line-height: 1.8;
+    }
+
+    canvas { width: 100%; height: 160px; display: block; margin-top: 12px; }
+
+    /* ---------- 底部导航 ---------- */
+    nav {
+      flex: none;
+      height: 64px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line);
+      background: rgba(10, 8, 6, 0.94);
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      color: var(--faint);
+      font-size: 10px;
+      font-weight: 510;
+      letter-spacing: 0.04em;
+      padding: 0;
+      position: relative;
+    }
+    .nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    .design-note {
+      font-size: 10px;
+      color: var(--faint);
+      text-align: center;
+      padding: 16px 24px 24px;
+      letter-spacing: 0.05em;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><span class="brand-dot"></span>Overnight Picker</div>
+      <span class="status-pill">最近刷新 21:30</span>
+    </header>
+
+    <main>
+      <!-- 今日选股 -->
+      <section id="view-screen" class="view active">
+        <div class="card">
+          <div class="card-header">
+            <span class="label">ENV · 大盘环境</span>
+            <span class="badge ochre">合格</span>
+          </div>
+          <div class="sub">2026-08-12 · 14:30 自动执行 · 14:50 尾盘复核完成</div>
+          <div class="index-row">
+            <span class="index-chip">上证指数 <b class="num">3946.68</b> <span class="up num">+0.32%</span></span>
+            <span class="index-chip">深证成指 <b class="num">14414.43</b> <span class="up num">+1.09%</span></span>
+            <span class="index-chip">创业板指 <b class="num">3602.08</b> <span class="up num">+1.49%</span></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>1 · 飞亚达 <span class="faint" style="font-weight:400">000026</span></h3>
+            <span class="badge ochre">强势 9.6</span>
+          </div>
+          <div class="sub">饰品 · 评分 9.6</div>
+          <div class="metric-row">
+            <div class="metric"><div class="k">现价 / 涨幅</div><div class="v">20.77 <span class="up">+3.69%</span></div></div>
+            <div class="metric"><div class="k">量比 / 换手</div><div class="v">1.38 / 5.91%</div></div>
+            <div class="metric"><div class="k">触发价</div><div class="v">20.52</div></div>
+          </div>
+          <ul class="reasons">
+            <li>涨幅 3.69% 在 3%-5% 区间</li>
+            <li>量比 1.38 &gt; 1</li>
+            <li>换手 5.91% 在 5%-10%</li>
+            <li>流通市值 71 亿</li>
+            <li>近 20 日 1 次涨停</li>
+            <li>均线多头 · 量能放大</li>
+          </ul>
+          <div class="actions"><button class="btn-primary">买入</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>2 · 锦龙股份 <span class="faint" style="font-weight:400">000712</span></h3>
+            <span class="badge">中等 8.1</span>
+          </div>
+          <div class="sub">证券Ⅱ · 评分 8.1</div>
+          <div class="metric-row">
+            <div class="metric"><div class="k">现价 / 涨幅</div><div class="v">9.67 <span class="up">+4.77%</span></div></div>
+            <div class="metric"><div class="k">量比 / 换手</div><div class="v">1.61 / 7.39%</div></div>
+            <div class="metric"><div class="k">触发价</div><div class="v">9.57</div></div>
+          </div>
+          <ul class="reasons">
+            <li>涨幅 4.77% 在 3%-5% 区间</li>
+            <li>量比 1.61 &gt; 1</li>
+            <li>换手 7.39% 在 5%-10%</li>
+            <li>流通市值 87 亿</li>
+            <li>近 20 日 1 次涨停</li>
+            <li>均线多头 · 量能放大</li>
+          </ul>
+          <div class="actions"><button class="btn-primary">买入</button></div>
+        </div>
+
+        <p class="sub" style="text-align:center">八步筛选后无候选时，建议空仓等待。</p>
+      </section>
+
+      <!-- 持仓与卖出 -->
+      <section id="view-positions" class="view">
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+          <div>
+            <h3>记录买入</h3>
+            <div class="sub" style="margin-top:4px">输入代码自动带出名称与现价，一键确认</div>
+          </div>
+          <button class="btn-primary">买入</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>锦龙股份 <span class="faint" style="font-weight:400">000712</span></h3>
+            <span class="badge">持有</span>
+          </div>
+          <div class="sub">买入 9.68 × 1100 股 · 2026-08-12 14:51</div>
+          <div class="metric-row">
+            <div class="metric"><div class="k">现价</div><div class="v">9.66</div></div>
+            <div class="metric"><div class="k">浮动盈亏</div><div class="v down">-22.00</div></div>
+            <div class="metric"><div class="k">卖出建议</div><div class="v" style="font-size:12px">等待开盘</div></div>
+          </div>
+          <div class="sub" style="margin-top:12px">止盈 9.97 · 止损 9.49 · 高开≥9.88 即卖 · 10:00 前离场</div>
+          <div class="actions">
+            <button class="chip">止盈 9.97</button>
+            <button class="chip">现价 9.66</button>
+            <button class="chip">止损 9.49</button>
+            <span class="spacer"></span>
+            <button class="btn-ghost">记录卖出</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 记录统计 -->
+      <section id="view-stats" class="view">
+        <div class="metrics">
+          <div class="metric"><div class="k">当前权益</div><div class="v">0.00</div></div>
+          <div class="metric"><div class="k">累计盈亏</div><div class="v down">-22.00</div></div>
+          <div class="metric"><div class="k">累计收益率</div><div class="v">0.00%</div></div>
+          <div class="metric"><div class="k">胜率（0 笔）</div><div class="v">0.0%</div></div>
+          <div class="metric"><div class="k">平均单笔盈亏</div><div class="v">—</div></div>
+          <div class="metric"><div class="k">最大回撤</div><div class="v">0.00%</div></div>
+        </div>
+
+        <div class="card">
+          <h3>权益曲线</h3>
+          <canvas id="curve" width="552" height="160"></canvas>
+        </div>
+
+        <div class="card">
+          <h3>已平仓交易</h3>
+          <div class="empty">还没有平仓交易。<br>记录卖出后会出现在这里。</div>
+        </div>
+      </section>
+
+      <!-- 设置 -->
+      <section id="view-settings" class="view">
+        <div class="card">
+          <h3>账户</h3>
+          <div class="form-grid" style="grid-template-columns:1fr">
+            <div class="field"><label>初始资金（元，0 = 从零记账）</label><input value="0" /></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>选股参数（一夜持股法八步）</h3>
+          <div class="form-grid">
+            <div class="field"><label>涨幅下限 %</label><input value="3" /></div>
+            <div class="field"><label>涨幅上限 %</label><input value="5" /></div>
+            <div class="field"><label>量比下限</label><input value="1" /></div>
+            <div class="field"><label>换手下限 %</label><input value="5" /></div>
+            <div class="field"><label>换手上限 %</label><input value="10" /></div>
+            <div class="field"><label>流通市值下限（亿）</label><input value="50" /></div>
+            <div class="field"><label>流通市值上限（亿）</label><input value="200" /></div>
+            <div class="field"><label>涨停天数</label><input value="1" /></div>
+            <div class="field"><label>量能放大倍数</label><input value="1.1" /></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>卖出纪律</h3>
+          <div class="form-grid">
+            <div class="field"><label>止盈 %</label><input value="3" /></div>
+            <div class="field"><label>止损 %</label><input value="2" /></div>
+            <div class="field"><label>高开即卖 %</label><input value="2" /></div>
+            <div class="field"><label>强制离场时间</label><input value="10:00" /></div>
+            <div class="field"><label>监控间隔（秒）</label><input value="30" /></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>费率</h3>
+          <div class="check-row"><input type="checkbox" /><span>启用手续费计算</span></div>
+        </div>
+        <div class="card">
+          <h3>休市日（节假日）</h3>
+          <textarea rows="4">2026-10-01&#10;2026-10-02&#10;2026-10-05</textarea>
+        </div>
+        <div class="actions"><button class="btn-primary">保存设置</button></div>
+      </section>
+    </main>
+
+    <nav>
+      <button class="nav-btn active" data-view="screen">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+        今日
+      </button>
+      <button class="nav-btn" data-view="positions">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3.5 12.5h17"/></svg>
+        持仓
+      </button>
+      <button class="nav-btn" data-view="stats">
+        <svg viewBox="0 0 24 24"><path d="M4.5 20.5v-6"/><path d="M10 20.5v-11"/><path d="M15.5 20.5v-8"/><path d="M21 20.5h-17"/></svg>
+        统计
+      </button>
+      <button class="nav-btn" data-view="settings">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10"/><circle cx="17.5" cy="7" r="2.2"/><path d="M20 17H10"/><circle cx="6.5" cy="17" r="2.2"/></svg>
+        设置
+      </button>
+    </nav>
+
+    <p class="design-note">
+      Inter 400 / 510 / 600 · 8px 网格 · #C86733 / #D4A373<br>
+      纯黑画布 + 5% 暖调 · 15% 纸张噪点 · 编辑式左对齐
+    </p>
+  </div>
+
+  <script>
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + btn.dataset.view));
+      });
+    });
+
+    const canvas = document.getElementById("curve");
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+    const points = [
+      { x: 0, y: h - 24 },
+      { x: w * 0.22, y: h - 26 },
+      { x: w * 0.46, y: h - 34 },
+      { x: w * 0.7, y: h - 50 },
+      { x: w * 0.88, y: h - 62 },
+      { x: w, y: h - 74 },
+    ];
+    ctx.strokeStyle = "rgba(212,163,115,0.16)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = 16 + (i / 4) * (h - 40);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "rgba(200,103,51,0.22)");
+    grad.addColorStop(1, "rgba(200,103,51,0)");
+    ctx.beginPath();
+    points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.beginPath();
+    points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.strokeStyle = "#D4A373";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    const last = points[points.length - 1];
+    ctx.beginPath(); ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#D4A373"; ctx.fill();
+  </script>
+</body>
+</html>
