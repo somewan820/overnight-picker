@@ -36,9 +36,9 @@ Overnight Picker 是一款完全本地运行的 A 股桌面工具，按照“一
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| macOS Apple 芯片（M1/M2/M3/M4） | `Overnight Picker-0.1.0-arm64.dmg` | 双击安装 |
-| macOS Intel 芯片 | `Overnight Picker-0.1.0-x64.dmg` | 双击安装 |
-| Windows 10/11 64 位 | `Overnight Picker-0.1.0-win-x64-portable.zip` | 解压后运行 `Overnight Picker.exe` |
+| macOS Apple 芯片（M1/M2/M3/M4） | `Overnight-Picker-0.1.0-arm64.dmg` | 双击安装 |
+| macOS Intel 芯片 | `Overnight-Picker-0.1.0-x64.dmg` | 双击安装 |
+| Windows 10/11 64 位 | `Overnight-Picker-0.1.0-win-x64-portable.zip` | 解压后运行 `Overnight Picker.exe` |
 
 ### 首次打开提示“无法验证开发者 / 未知发布者”
 
